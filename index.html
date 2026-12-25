@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daily Math Practice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Playful, clean typography & smooth mobile interactions */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #fdf2f8 100%);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Hide number input arrows for cleaner math input */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes countdownPulse {
+      0% { transform: scale(0.5); opacity: 0; }
+      40% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-countdown {
+      animation: countdownPulse 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+    }
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Main Centered App Container -->
+  <div id="app" class="max-w-lg mx-auto min-h-screen flex flex-col px-4 py-5 sm:py-8">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="flex-1 flex flex-col gap-5">
+      <!-- Header -->
+      <header class="flex items-center justify-between">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            Daily Math <span class="text-indigo-600">Practice</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Quick, playful 2:30 brain workouts</p>
+        </div>
+        <button id="btn-reminder" class="btn-press flex items-center gap-1.5 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-2xl px-3 py-2 text-xs font-semibold card-shadow transition" title="Download 8:00 AM IST daily calendar reminder">
+          <span class="text-base">⏰</span>
+          <span class="hidden sm:inline">8:00 AM IST</span>
+          <span class="sm:hidden">8 AM</span>
+        </button>
+      </header>
+
+      <!-- Daily Goal & Streak Card -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🎯</span>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Daily Goal</p>
+              <p class="text-sm sm:text-base font-bold text-slate-800">
+                <span id="daily-min-text">0.0</span> / 10 min
+                <span class="text-xs font-medium text-slate-400 ml-1">(15 min stretch)</span>
+              </p>
+            </div>
+          </div>
+          <!-- Streak Pill -->
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1.5 rounded-2xl">
+            <span class="text-base">🔥</span>
+            <span class="font-display font-bold text-sm" id="streak-count">0</span>
+            <span class="text-xs font-semibold">day</span>
+          </div>
+        </div>
+        <!-- Progress Bar (0 to 15 min scale, with 10 min marker) -->
+        <div class="relative w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="daily-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          <!-- 10 min goal marker (66.6% of 15 min) -->
+          <div class="absolute top-0 bottom-0 w-0.5 bg-slate-800/40" style="left: 66.6%;" title="10 min daily goal"></div>
+        </div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1.5">
+          <span>0m</span>
+          <span class="ml-16 text-indigo-600">10m goal</span>
+          <span>15m stretch</span>
+        </div>
+      </div>
+
+      <!-- Categories Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="font-display text-lg font-semibold text-slate-800">Choose a Category</h2>
+          <span class="text-xs font-medium text-slate-400">7 topics</span>
+        </div>
+        <div id="categories-grid" class="grid grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-3.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Improvement Section CTA -->
+      <button id="btn-open-improvement" class="btn-press w-full bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white rounded-3xl p-4 card-shadow flex items-center justify-between transition">
+        <div class="flex items-center gap-3 text-left">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
+            🛠️
+          </div>
+          <div>
+            <p class="font-display font-bold text-base sm:text-lg leading-tight">Improvement Zone</p>
+            <p class="text-xs text-white/85">Review mistakes & run weak-topic drills</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="weak-badge" class="bg-white text-rose-600 font-display font-bold text-sm px-2.5 py-1 rounded-full">0</span>
+          <span class="text-lg">›</span>
+        </div>
+      </button>
+
+      <!-- Footer -->
+      <footer class="mt-auto pt-4 pb-2 flex items-center justify-between text-xs text-slate-400 px-1">
+        <span>Saved offline on this device</span>
+        <button id="btn-reset-data" class="hover:text-rose-500 underline underline-offset-2 transition">Reset Data</button>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW: CATEGORY SETUP ==================== -->
+    <section id="view-setup" class="hidden flex-1 flex flex-col gap-5">
+      <header class="flex items-center gap-3">
+        <button data-nav="home" class="btn-press w-10 h-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 card-shadow">
+          ←
+        </button>
+        <div>
+          <h2 id="setup-title" class="font-display text-2xl font-bold text-slate-900">Category</h2>
+          <p class="text-xs text-slate-500">Configure your 2:30 practice session</p>
+        </div>
+      </header>
+
+      <div id="setup-card" class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col gap-5">
+        <!-- Category-specific hero icon -->
+        <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+          <div id="setup-icon" class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl"></div>
+          <div>
+            <p id="setup-subtitle" class="text-sm font-semibold text-slate-700"></p>
+            <p class="text-xs text-slate-400 mt-0.5">Timed: 2 min 30 sec • 3–2–1 countdown</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Settings Container -->
+        <div id="setup-options" class="flex flex-col gap-4"></div>
+
+        <!-- Start Button -->
+        <button id="btn-start-session" class="btn-press w-full mt-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-display font-bold text-lg py-4 rounded-2xl shadow-lg shadow-indigo-200 transition">
+          Start 2:30 Session 🚀
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: COUNTDOWN ==================== -->
+    <section id="view-countdown" class="hidden flex-1 flex flex-col items-center justify-center text-center gap-4">
+      <p id="countdown-label" class="font-display text-lg font-semibold text-slate-500 uppercase tracking-wider">Get Ready!</p>
+      <div id="countdown-number" class="font-display text-8xl sm:text-9xl font-bold text-indigo-600 animate-countdown">3</div>
+      <p class="text-sm text-slate-400">Type your answer and press Enter</p>
+    </section>
+
+    <!-- ==================== VIEW: PRACTICE ==================== -->
+    <section id="view-practice" class="hidden flex-1 flex flex-col gap-4">
+      <!-- Top Bar: Timer + End Early -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-2xl border border-slate-100 card-shadow">
+          <span class="text-base">⏱️</span>
+          <span id="timer-display" class="font-display font-bold text-lg text-slate-800 tabular-nums">2:30</span>
+        </div>
+        <div class="flex items-center gap-3 bg-white px-3.5 py-2 rounded-2xl border border-slate-100 card-shadow text-xs font-semibold">
+          <span class="text-slate-500">Q: <strong id="live-q-count" class="text-slate-800">0</strong></span>
+          <span class="text-emerald-600">✓ <strong id="live-score">0</strong></span>
+        </div>
+        <button id="btn-end-early" class="btn-press text-xs font-semibold text-slate-500 hover:text-rose-600 bg-white px-3 py-2 rounded-2xl border border-slate-100 card-shadow">
+          End
+        </button>
+      </div>
+
+      <!-- Timer Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
+        <div id="timer-progress" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+      </div>
+
+      <!-- Focus Practice Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-slate-100 flex-1 flex flex-col items-center justify-center gap-6 my-auto">
+        <span id="practice-topic-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Topic</span>
+
+        <!-- Big Question -->
+        <div id="question-text" class="font-display text-4xl sm:text-5xl font-bold text-slate-900 text-center leading-tight tracking-tight min-h-[3.5rem] flex items-center justify-center">
+          --
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-banner" class="w-full min-h-[3rem] rounded-2xl flex items-center justify-center px-4 py-2 text-sm font-semibold transition-all opacity-0">
+          <!-- Populated immediately on submit -->
+        </div>
+
+        <!-- Typed Input Form (No Multiple Choice) -->
+        <form id="answer-form" class="w-full flex flex-col gap-3">
+          <input
+            id="answer-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="Type answer..."
+            class="w-full text-center font-display text-3xl font-bold text-slate-900 bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl py-4 px-4 outline-none transition"
+          />
+          <button type="submit" id="btn-submit-answer" class="btn-press w-full bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-lg py-3.5 rounded-2xl shadow-md shadow-indigo-200 transition">
+            Submit Answer
+          </button>
+        </form>
+        <p id="input-hint" class="text-[11px] text-slate-400 text-center">Press Enter to submit • Decimals allowed where needed (up to 2 places)</p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: RESULTS ==================== -->
+    <section id="view-results" class="hidden flex-1 flex flex-col gap-5">
+      <header class="text-center pt-2">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-amber-100 text-4xl mb-2 animate-pop">
+          🏆
+        </div>
+        <h2 class="font-display text-3xl font-bold text-slate-900">Session Complete!</h2>
+        <p id="results-topic-label" class="text-sm text-slate-500 mt-0.5"></p>
+      </header>
+
+      <!-- Weak-Area 100% Success Suggestion Banner -->
+      <div id="weak-success-prompt" class="hidden bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 text-center animate-pop">
+        <p class="font-display text-lg font-bold text-emerald-800">🎉 You aced this weak area!</p>
+        <p class="text-xs sm:text-sm text-emerald-700 mt-1">Mark this topic as successful and remove it from your active Improvement list?</p>
+        <div class="flex gap-2.5 mt-4">
+          <button id="btn-accept-success" class="btn-press flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 rounded-2xl transition">
+            Mark Successful
+          </button>
+          <button id="btn-keep-listed" class="btn-press flex-1 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold text-sm py-2.5 rounded-2xl transition">
+            Keep Listed
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Stats Grid -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-3xl p-3.5 text-center card-shadow border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase">Questions</p>
+          <p id="res-total" class="font-display text-2xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white rounded-3xl p-3.5 text-center card-shadow border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase">Score</p>
+          <p id="res-score" class="font-display text-2xl font-bold text-emerald-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white rounded-3xl p-3.5 text-center card-shadow border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase">Accuracy</p>
+          <p id="res-accuracy" class="font-display text-2xl font-bold text-indigo-600 mt-0.5">0%</p>
+        </div>
+      </div>
+      <div class="bg-indigo-50 border border-indigo-100 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm">
+        <span class="text-indigo-700 font-medium">Added to Daily Goal</span>
+        <span id="res-time-added" class="font-display font-bold text-indigo-700">+2.5 min</span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex gap-3">
+        <button id="btn-practice-again" class="btn-press flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold py-3.5 rounded-2xl shadow-md shadow-indigo-200 transition">
+          Practice Again
+        </button>
+        <button data-nav="home" class="btn-press flex-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-display font-bold py-3.5 rounded-2xl card-shadow transition">
+          Back Home
+        </button>
+      </div>
+
+      <!-- Detailed Review List -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display text-base font-bold text-slate-800">Answer Review</h3>
+          <span class="text-[11px] text-slate-400">Repeats excluded from accuracy %</span>
+        </div>
+        <div id="results-list" class="flex flex-col divide-y divide-slate-100 max-h-80 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: IMPROVEMENT ==================== -->
+    <section id="view-improvement" class="hidden flex-1 flex flex-col gap-5">
+      <header class="flex items-center gap-3">
+        <button data-nav="home" class="btn-press w-10 h-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 card-shadow">
+          ←
+        </button>
+        <div>
+          <h2 class="font-display text-2xl font-bold text-slate-900">Improvement Zone</h2>
+          <p class="text-xs text-slate-500">Grouped mistakes & weak-topic drills</p>
+        </div>
+      </header>
+
+      <!-- Tabs: Active / Completed -->
+      <div class="flex bg-white p-1.5 rounded-2xl border border-slate-200 card-shadow">
+        <button id="tab-weak-active" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 text-white transition">
+          Active Weak Topics
+        </button>
+        <button id="tab-weak-done" class="flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-500 hover:text-slate-700 transition">
+          Marked Successful
+        </button>
+      </div>
+
+      <!-- Weak Topics Container -->
+      <div id="improvement-list" class="flex flex-col gap-3.5 pb-6">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Custom Non-Blocking Toast / Modal Message Box -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50"></div>
+
+  <!-- Confirm Modal (No browser confirm/alert) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full card-shadow animate-pop">
+      <h3 id="confirm-title" class="font-display text-xl font-bold text-slate-900">Are you sure?</h3>
+      <p id="confirm-desc" class="text-sm text-slate-500 mt-1.5"></p>
+      <div class="flex gap-3 mt-5">
+        <button id="confirm-cancel" class="btn-press flex-1 py-2.5 rounded-2xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">Cancel</button>
+        <button id="confirm-ok" class="btn-press flex-1 py-2.5 rounded-2xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DAILY MATH PRACTICE — Core Logic & Offline State (localStorage)
+    // =========================================================================
+
+    const STORAGE_KEY = 'daily_math_practice_v1';
+    const SESSION_DURATION = 150; // 2 minutes 30 seconds
+
+    // All 7 main categories with distinct playful colors & icons
+    const CATEGORIES = [
+      { id: 'addition',       name: 'Addition',       icon: '➕', bg: 'bg-emerald-50', border: 'border-emerald-200', accent: 'text-emerald-700', badge: 'bg-emerald-100', desc: 'Exact 1–4 digit sums' },
+      { id: 'subtraction',    name: 'Subtraction',    icon: '➖', bg: 'bg-sky-50',     border: 'border-sky-200',     accent: 'text-sky-700',     badge: 'bg-sky-100',     desc: 'Exact 1–4 digit differences' },
+      { id: 'multiplication', name: 'Multiplication', icon: '✖️', bg: 'bg-violet-50',  border: 'border-violet-200',  accent: 'text-violet-700',  badge: 'bg-violet-100',  desc: '1–3 digit products' },
+      { id: 'tables',         name: 'Tables',         icon: '🔢', bg: 'bg-amber-50',   border: 'border-amber-200',   accent: 'text-amber-700',   badge: 'bg-amber-100',   desc: 'Tables 1–30 (shuffled)' },
+      { id: 'squares',        name: 'Squares',        icon: '²',  bg: 'bg-pink-50',    border: 'border-pink-200',    accent: 'text-pink-700',    badge: 'bg-pink-100',    desc: 'Numbers 1–30' },
+      { id: 'cubes',          name: 'Cubes',          icon: '³',  bg: 'bg-cyan-50',    border: 'border-cyan-200',    accent: 'text-cyan-700',    badge: 'bg-cyan-100',    desc: 'Numbers 1–20' },
+      { id: 'percentages',    name: 'Percentages',    icon: '%',  bg: 'bg-orange-50',  border: 'border-orange-200',  accent: 'text-orange-700',  badge: 'bg-orange-100',  desc: '% and fractions of numbers' }
+    ];
+
+    // Default persisted app state
+    const defaultState = {
+      dailyMinutes: {},     // { 'YYYY-MM-DD': number (minutes) }
+      history: [],          // Recent session summaries
+      weakTopics: {},       // { topicKey: { key, label, categoryId, status: 'active'|'done', mistakes: { [qText]: { question, answer, lastWrong, count, isDecimal } } } }
+      settings: {
+        addDigits: 2,
+        subDigits: 2,
+        subNonNeg: true,
+        mulDigits1: 2,
+        mulDigits2: 2,
+        tablesMode: 'mixed', // 'mixed' | 'individual'
+        tablesStart: 2,
+        tablesEnd: 12,
+        tableSingle: 12,
+        tablesMaxMult: 10,
+        percentMode: 'both'  // 'percent' | 'fraction' | 'both'
+      }
+    };
+
+    let state = loadState();
+    let currentCategory = null;
+    let activeSession = null;
+    let timerInterval = null;
+    let advanceTimeout = null;
+    let weakTab = 'active'; // 'active' | 'done'
+
+    // -------------------- Persistence Helpers --------------------
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const d = new Date();
+      // If no practice today yet, check starting from yesterday so streak isn't broken mid-day
+      const todayKey = getTodayKey();
+      if (!state.dailyMinutes[todayKey] || state.dailyMinutes[todayKey] <= 0) {
+        d.setDate(d.getDate() - 1);
+      }
+      while (true) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (state.dailyMinutes[key] && state.dailyMinutes[key] > 0) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    // -------------------- UI Navigation --------------------
+    function showView(viewId) {
+      ['view-home', 'view-setup', 'view-countdown', 'view-practice', 'view-results', 'view-improvement'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2500);
+    }
+
+    // -------------------- Home Screen --------------------
+    function renderHome() {
+      const todayMin = state.dailyMinutes[getTodayKey()] || 0;
+      document.getElementById('daily-min-text').textContent = todayMin.toFixed(1);
+      const pct = Math.min(100, (todayMin / 15) * 100);
+      document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+      document.getElementById('streak-count').textContent = calculateStreak();
+
+      // Badge count of active weak topics
+      const activeWeakCount = Object.values(state.weakTopics).filter(t => t.status === 'active' && Object.keys(t.mistakes).length > 0).length;
+      document.getElementById('weak-badge').textContent = activeWeakCount;
+
+      // Categories Grid
+      const grid = document.getElementById('categories-grid');
+      grid.innerHTML = CATEGORIES.map(cat => `
+        <button data-cat="${cat.id}" class="btn-press ${cat.bg} border ${cat.border} rounded-3xl p-4 text-left card-shadow hover:brightness-95 transition flex flex-col gap-2.5 ${cat.id === 'percentages' ? 'col-span-2 sm:col-span-1' : ''}">
+          <div class="w-11 h-11 rounded-2xl ${cat.badge} ${cat.accent} flex items-center justify-center font-display font-bold text-2xl shadow-sm">
+            ${cat.icon}
+          </div>
+          <div>
+            <p class="font-display font-bold text-base sm:text-lg ${cat.accent} leading-tight">${cat.name}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${cat.desc}</p>
+          </div>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('button[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => openCategorySetup(btn.dataset.cat));
+      });
+    }
+
+    // -------------------- 8:00 AM IST Calendar Reminder (.ics) --------------------
+    function downloadISTReminder() {
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Daily Math Practice//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        'UID:daily-math-practice-8am-ist@local',
+        'DTSTAMP:20260101T023000Z',
+        'DTSTART;TZID=Asia/Kolkata:20260101T080000',
+        'DTEND;TZID=Asia/Kolkata:20260101T081500',
+        'RRULE:FREQ=DAILY',
+        'SUMMARY:Daily Math Practice (10-15 min)',
+        'DESCRIPTION:Time for your colorful 2:30 math workout! Keep your streak going.',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Daily Math Practice Time!',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'daily-math-8am-ist.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded 8:00 AM IST calendar reminder!');
+    }
+
+    // -------------------- Category Setup View --------------------
+    function openCategorySetup(catId) {
+      currentCategory = CATEGORIES.find(c => c.id === catId);
+      if (!currentCategory) return;
+
+      document.getElementById('setup-title').textContent = currentCategory.name;
+      document.getElementById('setup-subtitle').textContent = currentCategory.desc;
+      const iconBox = document.getElementById('setup-icon');
+      iconBox.className = `w-14 h-14 rounded-2xl flex items-center justify-center font-display font-bold text-3xl ${currentCategory.badge} ${currentCategory.accent}`;
+      iconBox.textContent = currentCategory.icon;
+
+      renderSetupOptions(catId);
+      showView('view-setup');
+    }
+
+    function pillGroup(label, options, currentVal, onChangeKey) {
+      return `
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">${label}</p>
+          <div class="grid grid-cols-${options.length} gap-2">
+            ${options.map(opt => `
+              <button type="button" data-setting="${onChangeKey}" data-val="${opt.value}"
+                class="btn-press py-2.5 px-2 rounded-2xl text-sm font-bold border transition ${String(currentVal) === String(opt.value) ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                ${opt.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSetupOptions(catId) {
+      const s = state.settings;
+      const container = document.getElementById('setup-options');
+      let html = '';
+
+      if (catId === 'addition') {
+        html = pillGroup('Exact Number of Digits (both operands)', [
+          { value: 1, label: '1 Digit' },
+          { value: 2, label: '2 Digits' },
+          { value: 3, label: '3 Digits' },
+          { value: 4, label: '4 Digits' }
+        ], s.addDigits, 'addDigits') +
+        `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-2xl">Example: Choosing <strong>4 Digits</strong> generates numbers strictly between <strong>1000</strong> and <strong>9999</strong>.</p>`;
+      } else if (catId === 'subtraction') {
+        html = pillGroup('Exact Number of Digits (both operands)', [
+          { value: 1, label: '1 Digit' },
+          { value: 2, label: '2 Digits' },
+          { value: 3, label: '3 Digits' },
+          { value: 4, label: '4 Digits' }
+        ], s.subDigits, 'subDigits') +
+        `<label class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl cursor-pointer">
+          <span class="text-sm font-semibold text-slate-700">Ensure non-negative result (A ≥ B)</span>
+          <input type="checkbox" id="toggle-sub-nonneg" ${s.subNonNeg ? 'checked' : ''} class="w-5 h-5 accent-indigo-600 rounded" />
+        </label>`;
+      } else if (catId === 'multiplication') {
+        html = pillGroup('First Number Size', [
+          { value: 1, label: '1 Digit' },
+          { value: 2, label: '2 Digits' },
+          { value: 3, label: '3 Digits' }
+        ], s.mulDigits1, 'mulDigits1') +
+        pillGroup('Second Number Size', [
+          { value: 1, label: '1 Digit' },
+          { value: 2, label: '2 Digits' },
+          { value: 3, label: '3 Digits' }
+        ], s.mulDigits2, 'mulDigits2');
+      } else if (catId === 'tables') {
+        html = pillGroup('Practice Mode', [
+          { value: 'mixed', label: 'Mixed Tables' },
+          { value: 'individual', label: 'Individual Table' }
+        ], s.tablesMode, 'tablesMode');
+
+        if (s.tablesMode === 'mixed') {
+          html += `
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">From Table (1–30)</label>
+                <input id="input-tables-start" type="number" min="1" max="30" value="${s.tablesStart}" class="mt-1.5 w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 font-bold text-center text-slate-800" />
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">To Table (1–30)</label>
+                <input id="input-tables-end" type="number" min="1" max="30" value="${s.tablesEnd}" class="mt-1.5 w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 font-bold text-center text-slate-800" />
+              </div>
+            </div>`;
+        } else {
+          html += `
+            <div>
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Choose One Table (1–30)</label>
+              <input id="input-table-single" type="number" min="1" max="30" value="${s.tableSingle}" class="mt-1.5 w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 font-bold text-center text-xl text-slate-800" />
+            </div>`;
+        }
+
+        html += pillGroup('Multiplier Range', [
+          { value: 10, label: 'Up to ×10' },
+          { value: 12, label: 'Up to ×12' }
+        ], s.tablesMaxMult, 'tablesMaxMult') +
+        `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-2xl">Questions are completely <strong>shuffled and jumbled</strong> (never in order) and may repeat.</p>`;
+      } else if (catId === 'squares') {
+        html = `<div class="bg-pink-50 border border-pink-100 rounded-2xl p-4 text-sm text-pink-800">
+          Practices squares of random numbers from <strong>1² to 30²</strong>. Shuffled, may repeat during the session.
+        </div>`;
+      } else if (catId === 'cubes') {
+        html = `<div class="bg-cyan-50 border border-cyan-100 rounded-2xl p-4 text-sm text-cyan-800">
+          Practices cubes of random numbers from <strong>1³ to 20³</strong>. Shuffled, may repeat during the session.
+        </div>`;
+      } else if (catId === 'percentages') {
+        html = pillGroup('Question Type', [
+          { value: 'percent', label: '% of Number' },
+          { value: 'fraction', label: 'Fraction of #' },
+          { value: 'both', label: 'Mixed Both' }
+        ], s.percentMode, 'percentMode') +
+        `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-2xl">Decimal answers up to <strong>2 decimal places</strong> are accepted (rounded within ±0.01).</p>`;
+      }
+
+      container.innerHTML = html;
+
+      // Bind pill buttons
+      container.querySelectorAll('button[data-setting]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.setting;
+          let val = btn.dataset.val;
+          if (!isNaN(val) && key !== 'tablesMode' && key !== 'percentMode') val = Number(val);
+          state.settings[key] = val;
+          saveState();
+          renderSetupOptions(catId);
+        });
+      });
+
+      // Bind checkboxes & number inputs
+      const subToggle = document.getElementById('toggle-sub-nonneg');
+      if (subToggle) subToggle.addEventListener('change', (e) => {
+        state.settings.subNonNeg = e.target.checked;
+        saveState();
+      });
+
+      const tStart = document.getElementById('input-tables-start');
+      const tEnd = document.getElementById('input-tables-end');
+      const tSingle = document.getElementById('input-table-single');
+      if (tStart) tStart.addEventListener('change', (e) => {
+        state.settings.tablesStart = clamp(Number(e.target.value) || 1, 1, 30);
+        e.target.value = state.settings.tablesStart;
+        saveState();
+      });
+      if (tEnd) tEnd.addEventListener('change', (e) => {
+        state.settings.tablesEnd = clamp(Number(e.target.value) || 12, 1, 30);
+        e.target.value = state.settings.tablesEnd;
+        saveState();
+      });
+      if (tSingle) tSingle.addEventListener('change', (e) => {
+        state.settings.tableSingle = clamp(Number(e.target.value) || 12, 1, 30);
+        e.target.value = state.settings.tableSingle;
+        saveState();
+      });
+    }
+
+    // -------------------- Math Question Generators --------------------
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function randExactDigits(digits) {
+      if (digits === 1) return randInt(1, 9);
+      const min = Math.pow(10, digits - 1);
+      const max = Math.pow(10, digits) - 1;
+      return randInt(min, max);
+    }
+
+    function getTopicMeta(catId) {
+      const s = state.settings;
+      if (catId === 'addition') return { key: `addition_${s.addDigits}d`, label: `Addition (${s.addDigits}-digit)` };
+      if (catId === 'subtraction') return { key: `subtraction_${s.subDigits}d`, label: `Subtraction (${s.subDigits}-digit)` };
+      if (catId === 'multiplication') return { key: `multiplication_${s.mulDigits1}x${s.mulDigits2}`, label: `Multiplication (${s.mulDigits1}×${s.mulDigits2}-digit)` };
+      if (catId === 'tables') {
+        if (s.tablesMode === 'individual') {
+          return { key: `table_${s.tableSingle}`, label: `Table of ${s.tableSingle}` };
+        }
+        const a = Math.min(s.tablesStart, s.tablesEnd);
+        const b = Math.max(s.tablesStart, s.tablesEnd);
+        return { key: `tables_${a}-${b}`, label: `Mixed Tables (${a}–${b})` };
+      }
+      if (catId === 'squares') return { key: 'squares_1-30', label: 'Squares (1–30)' };
+      if (catId === 'cubes') return { key: 'cubes_1-20', label: 'Cubes (1–20)' };
+      if (catId === 'percentages') return { key: `percentages_${s.percentMode}`, label: `Percentages (${s.percentMode === 'both' ? 'Mixed' : s.percentMode})` };
+      return { key: catId, label: catId };
+    }
+
+    function generateQuestion(catId) {
+      const s = state.settings;
+      if (catId === 'addition') {
+        const a = randExactDigits(s.addDigits);
+        const b = randExactDigits(s.addDigits);
+        return { question: `${a} + ${b}`, answer: a + b, isDecimal: false };
+      }
+      if (catId === 'subtraction') {
+        let a = randExactDigits(s.subDigits);
+        let b = randExactDigits(s.subDigits);
+        if (s.subNonNeg && b > a) [a, b] = [b, a];
+        return { question: `${a} − ${b}`, answer: a - b, isDecimal: false };
+      }
+      if (catId === 'multiplication') {
+        const a = randExactDigits(s.mulDigits1);
+        const b = randExactDigits(s.mulDigits2);
+        return { question: `${a} × ${b}`, answer: a * b, isDecimal: false };
+      }
+      if (catId === 'tables') {
+        let tableNum;
+        if (s.tablesMode === 'individual') {
+          tableNum = clamp(s.tableSingle, 1, 30);
+        } else {
+          const minT = Math.min(s.tablesStart, s.tablesEnd);
+          const maxT = Math.max(s.tablesStart, s.tablesEnd);
+          tableNum = randInt(minT, maxT);
+        }
+        const mult = randInt(1, s.tablesMaxMult);
+        return { question: `${tableNum} × ${mult}`, answer: tableNum * mult, isDecimal: false };
+      }
+      if (catId === 'squares') {
+        const n = randInt(1, 30);
+        return { question: `${n}²`, answer: n * n, isDecimal: false };
+      }
+      if (catId === 'cubes') {
+        const n = randInt(1, 20);
+        return { question: `${n}³`, answer: n * n * n, isDecimal: false };
+      }
+      if (catId === 'percentages') {
+        const mode = s.percentMode === 'both' ? (Math.random() < 0.5 ? 'percent' : 'fraction') : s.percentMode;
+        if (mode === 'percent') {
+          const percents = [5, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 80, 90, 12.5];
+          const p = percents[randInt(0, percents.length - 1)];
+          const base = randInt(2, 40) * 10;
+          const ans = Number(((p / 100) * base).toFixed(2));
+          return { question: `${p}% of ${base}`, answer: ans, isDecimal: true };
+        } else {
+          const fracs = [
+            [1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],
+            [1,6],[5,6],[1,8],[3,8],[5,8],[7,8],[1,10],[3,10],[7,10]
+          ];
+          const [num, den] = fracs[randInt(0, fracs.length - 1)];
+          const base = randInt(10, 150);
+          const ans = Number(((num / den) * base).toFixed(2));
+          return { question: `${num}/${den} of ${base}`, answer: ans, isDecimal: true };
+        }
+      }
+      return { question: '1 + 1', answer: 2, isDecimal: false };
+    }
+
+    // -------------------- Session Flow (3-2-1 Countdown + 2:30 Timer) --------------------
+    function startSession(config) {
+      // config: { categoryId, topicKey, topicLabel, isWeakDrill, drillPool }
+      activeSession = {
+        ...config,
+        timeLeft: SESSION_DURATION,
+        startedAt: Date.now(),
+        attempts: [],         // { question, userAnswer, correctAnswer, isCorrect, isRepeat }
+        seenQuestions: new Set(),
+        currentQ: null,
+        isLocked: false
+      };
+
+      document.getElementById('countdown-label').textContent = config.isWeakDrill ? 'Weak-Area Drill!' : config.topicLabel;
+      showView('view-countdown');
+
+      let count = 3;
+      const numEl = document.getElementById('countdown-number');
+      numEl.textContent = count;
+      numEl.classList.remove('animate-countdown');
+      void numEl.offsetWidth;
+      numEl.classList.add('animate-countdown');
+
+      const cdInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = count;
+          numEl.classList.remove('animate-countdown');
+          void numEl.offsetWidth;
+          numEl.classList.add('animate-countdown');
+        } else {
+          clearInterval(cdInterval);
+          beginTimedPractice();
+        }
+      }, 850);
+    }
+
+    function beginTimedPractice() {
+      showView('view-practice');
+      document.getElementById('practice-topic-badge').textContent = activeSession.topicLabel;
+      document.getElementById('live-q-count').textContent = '0';
+      document.getElementById('live-score').textContent = '0';
+      updateTimerUI();
+      nextQuestion();
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        activeSession.timeLeft--;
+        updateTimerUI();
+        if (activeSession.timeLeft <= 0) {
+          endSession();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(Math.max(0, activeSession.timeLeft) / 60);
+      const s = String(Math.max(0, activeSession.timeLeft) % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+      const pct = Math.max(0, (activeSession.timeLeft / SESSION_DURATION) * 100);
+      document.getElementById('timer-progress').style.width = `${pct}%`;
+    }
+
+    function nextQuestion() {
+      if (!activeSession) return;
+      activeSession.isLocked = false;
+      const feedback = document.getElementById('feedback-banner');
+      feedback.className = 'w-full min-h-[3rem] rounded-2xl flex items-center justify-center px-4 py-2 text-sm font-semibold transition-all opacity-0';
+      feedback.textContent = '';
+
+      let q;
+      if (activeSession.isWeakDrill && activeSession.drillPool.length > 0) {
+        const pool = activeSession.drillPool;
+        // Avoid immediate same question if pool has > 1 item
+        let candidate = pool[randInt(0, pool.length - 1)];
+        if (pool.length > 1 && activeSession.currentQ && candidate.question === activeSession.currentQ.question) {
+          candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+        }
+        q = { ...candidate };
+      } else {
+        q = generateQuestion(activeSession.categoryId);
+      }
+
+      activeSession.currentQ = q;
+      document.getElementById('question-text').textContent = q.question;
+      const input = document.getElementById('answer-input');
+      input.value = '';
+      input.focus();
+    }
+
+    function submitAnswer(e) {
+      e.preventDefault();
+      if (!activeSession || activeSession.isLocked) return;
+
+      const raw = document.getElementById('answer-input').value.trim();
+      if (raw === '') return;
+
+      const userNum = Number(raw);
+      if (isNaN(userNum)) return;
+
+      activeSession.isLocked = true;
+      const q = activeSession.currentQ;
+      const isCorrect = Math.abs(userNum - q.answer) <= 0.01;
+      const isRepeat = activeSession.seenQuestions.has(q.question);
+      activeSession.seenQuestions.add(q.question);
+
+      activeSession.attempts.push({
+        question: q.question,
+        userAnswer: raw,
+        correctAnswer: q.answer,
+        isCorrect,
+        isRepeat
+      });
+
+      // Save mistake immediately to Improvement tracking
+      if (!isCorrect) {
+        recordMistake(activeSession.topicKey, activeSession.topicLabel, activeSession.categoryId, q, raw);
+      }
+
+      // Live counters
+      document.getElementById('live-q-count').textContent = activeSession.attempts.length;
+      const scoreSoFar = activeSession.attempts.filter(a => a.isCorrect).length;
+      document.getElementById('live-score').textContent = scoreSoFar;
+
+      // Instant feedback banner
+      const feedback = document.getElementById('feedback-banner');
+      if (isCorrect) {
+        feedback.className = 'w-full min-h-[3rem] rounded-2xl flex items-center justify-center px-4 py-2 text-sm font-bold bg-emerald-100 text-emerald-800 animate-pop opacity-100';
+        feedback.textContent = `✓ Correct! ${q.question} = ${q.answer}`;
+      } else {
+        feedback.className = 'w-full min-h-[3rem] rounded-2xl flex items-center justify-center px-4 py-2 text-sm font-bold bg-rose-100 text-rose-800 animate-pop opacity-100';
+        feedback.textContent = `✗ Right answer: ${q.answer}`;
+      }
+
+      clearTimeout(advanceTimeout);
+      advanceTimeout = setTimeout(() => {
+        if (activeSession && activeSession.timeLeft > 0) nextQuestion();
+      }, 750);
+    }
+
+    function recordMistake(topicKey, topicLabel, categoryId, qObj, wrongAns) {
+      if (!state.weakTopics[topicKey]) {
+        state.weakTopics[topicKey] = {
+          key: topicKey,
+          label: topicLabel,
+          categoryId,
+          status: 'active',
+          mistakes: {}
+        };
+      }
+      const topic = state.weakTopics[topicKey];
+      // Re-activate if user missed it again
+      topic.status = 'active';
+      const existing = topic.mistakes[qObj.question];
+      topic.mistakes[qObj.question] = {
+        question: qObj.question,
+        answer: qObj.answer,
+        isDecimal: !!qObj.isDecimal,
+        lastWrong: wrongAns,
+        count: (existing ? existing.count : 0) + 1
+      };
+      saveState();
+    }
+
+    function endSession() {
+      if (timerInterval) clearInterval(timerInterval);
+      clearTimeout(advanceTimeout);
+      if (!activeSession) return;
+
+      const elapsedSec = Math.max(0, SESSION_DURATION - Math.max(0, activeSession.timeLeft));
+      const addedMin = Number((elapsedSec / 60).toFixed(2));
+      const todayKey = getTodayKey();
+      state.dailyMinutes[todayKey] = Number(((state.dailyMinutes[todayKey] || 0) + addedMin).toFixed(2));
+
+      // Calculate accuracy strictly from FIRST appearance of each unique question
+      const firstAppearances = activeSession.attempts.filter(a => !a.isRepeat);
+      const firstCorrect = firstAppearances.filter(a => a.isCorrect).length;
+      const accuracy = firstAppearances.length > 0 ? Math.round((firstCorrect / firstAppearances.length) * 100) : 0;
+      const totalCorrect = activeSession.attempts.filter(a => a.isCorrect).length;
+
+      state.history.unshift({
+        date: todayKey,
+        topicLabel: activeSession.topicLabel,
+        total: activeSession.attempts.length,
+        score: totalCorrect,
+        accuracy,
+        minutes: addedMin
+      });
+      if (state.history.length > 100) state.history.pop();
+      saveState();
+
+      // Render Results Screen
+      document.getElementById('results-topic-label').textContent = activeSession.topicLabel;
+      document.getElementById('res-total').textContent = activeSession.attempts.length;
+      document.getElementById('res-score').textContent = totalCorrect;
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-time-added').textContent = `+${addedMin.toFixed(1)} min`;
+
+      // Weak-Area Drill 100% Suggestion
+      const promptEl = document.getElementById('weak-success-prompt');
+      const acedWeakDrill = activeSession.isWeakDrill && activeSession.attempts.length > 0 && activeSession.attempts.every(a => a.isCorrect);
+      promptEl.classList.toggle('hidden', !acedWeakDrill);
+
+      const list = document.getElementById('results-list');
+      if (activeSession.attempts.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">No questions answered this session.</p>`;
+      } else {
+        list.innerHTML = activeSession.attempts.map(a => `
+          <div class="py-2.5 flex items-center justify-between text-sm gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${a.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${a.isCorrect ? '✓' : '✗'}
+              </span>
+              <span class="font-display font-bold text-slate-800 truncate">${a.question}</span>
+              ${a.isRepeat ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 shrink-0">Repeat</span>` : ''}
+            </div>
+            <div class="text-right shrink-0 text-xs">
+              <span class="${a.isCorrect ? 'text-emerald-600 font-bold' : 'text-rose-500 line-through mr-1.5'}">${a.userAnswer}</span>
+              ${!a.isCorrect ? `<span class="text-emerald-700 font-bold">${a.correctAnswer}</span>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      showView('view-results');
+    }
+
+    // -------------------- Improvement Zone --------------------
+    function renderImprovement() {
+      const container = document.getElementById('improvement-list');
+      const activeBtn = document.getElementById('tab-weak-active');
+      const doneBtn = document.getElementById('tab-weak-done');
+
+      if (weakTab === 'active') {
+        activeBtn.className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 text-white transition';
+        doneBtn.className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-500 hover:text-slate-700 transition';
+      } else {
+        doneBtn.className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl bg-emerald-600 text-white transition';
+        activeBtn.className = 'flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-500 hover:text-slate-700 transition';
+      }
+
+      const items = Object.values(state.weakTopics).filter(t => t.status === weakTab && Object.keys(t.mistakes).length > 0);
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center card-shadow border border-slate-100">
+            <p class="text-4xl mb-2">${weakTab === 'active' ? '🎉' : '📝'}</p>
+            <p class="font-display font-bold text-slate-800 text-lg">${weakTab === 'active' ? 'No active weak topics!' : 'No topics marked successful yet'}</p>
+            <p class="text-xs text-slate-400 mt-1">${weakTab === 'active' ? 'Missed questions during practice will automatically appear here.' : 'Ace a weak-area drill or manually mark one complete.'}</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(topic => {
+        const mistakesArr = Object.values(topic.mistakes);
+        const totalWrongCount = mistakesArr.reduce((acc, m) => acc + m.count, 0);
+        return `
+          <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">${topic.label}</h3>
+                <p class="text-xs text-slate-400">${mistakesArr.length} unique missed • ${totalWrongCount} total mistakes</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${weakTab === 'active' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}">
+                ${weakTab === 'active' ? 'Needs Drill' : 'Mastered'}
+              </span>
+            </div>
+
+            <div class="flex gap-2">
+              ${weakTab === 'active' ? `
+                <button data-drill="${topic.key}" class="btn-press flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold py-2.5 rounded-2xl transition">
+                  Start 2:30 Drill
+                </button>
+                <button data-mark-done="${topic.key}" class="btn-press px-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-2xl transition">
+                  Mark Done
+                </button>
+              ` : `
+                <button data-restore="${topic.key}" class="btn-press flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold py-2.5 rounded-2xl transition">
+                  Restore to Active
+                </button>
+              `}
+            </div>
+
+            <details class="group bg-slate-50 rounded-2xl p-3">
+              <summary class="text-xs font-bold text-slate-600 cursor-pointer list-none flex items-center justify-between">
+                <span>View missed questions (${mistakesArr.length})</span>
+                <span class="group-open:rotate-180 transition">▾</span>
+              </summary>
+              <div class="mt-2.5 pt-2.5 border-t border-slate-200/70 flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+                ${mistakesArr.map(m => `
+                  <div class="flex items-center justify-between text-xs py-1">
+                    <span class="font-display font-bold text-slate-800">${m.question}</span>
+                    <span>
+                      <span class="text-rose-500 line-through mr-1.5">${m.lastWrong}</span>
+                      <span class="text-emerald-700 font-bold">${m.answer}</span>
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-drill]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const topic = state.weakTopics[btn.dataset.drill];
+          if (!topic) return;
+          const pool = Object.values(topic.mistakes).map(m => ({
+            question: m.question,
+            answer: m.answer,
+            isDecimal: !!m.isDecimal
+          }));
+          startSession({
+            categoryId: topic.categoryId,
+            topicKey: topic.key,
+            topicLabel: `Drill: ${topic.label}`,
+            isWeakDrill: true,
+            drillPool: pool
+          });
+        });
+      });
+
+      container.querySelectorAll('button[data-mark-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const topic = state.weakTopics[btn.dataset.markDone];
+          if (topic) {
+            topic.status = 'done';
+            saveState();
+            renderImprovement();
+            showToast('Topic marked successful!');
+          }
+        });
+      });
+
+      container.querySelectorAll('button[data-restore]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const topic = state.weakTopics[btn.dataset.restore];
+          if (topic) {
+            topic.status = 'active';
+            saveState();
+            renderImprovement();
+            showToast('Restored to Active Weak Topics');
+          }
+        });
+      });
+    }
+
+    // -------------------- Event Bindings --------------------
+    document.querySelectorAll('[data-nav="home"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        renderHome();
+        showView('view-home');
+      });
+    });
+
+    document.getElementById('btn-reminder').addEventListener('click', downloadISTReminder);
+
+    document.getElementById('btn-start-session').addEventListener('click', () => {
+      if (!currentCategory) return;
+      const meta = getTopicMeta(currentCategory.id);
+      startSession({
+        categoryId: currentCategory.id,
+        topicKey: meta.key,
+        topicLabel: meta.label,
+        isWeakDrill: false,
+        drillPool: []
+      });
+    });
+
+    document.getElementById('answer-form').addEventListener('submit', submitAnswer);
+    document.getElementById('btn-end-early').addEventListener('click', endSession);
+
+    document.getElementById('btn-practice-again').addEventListener('click', () => {
+      if (!activeSession) { showView('view-home'); return; }
+      startSession({
+        categoryId: activeSession.categoryId,
+        topicKey: activeSession.topicKey,
+        topicLabel: activeSession.topicLabel,
+        isWeakDrill: activeSession.isWeakDrill,
+        drillPool: activeSession.drillPool
+      });
+    });
+
+    document.getElementById('btn-accept-success').addEventListener('click', () => {
+      if (activeSession && state.weakTopics[activeSession.topicKey]) {
+        state.weakTopics[activeSession.topicKey].status = 'done';
+        saveState();
+      }
+      document.getElementById('weak-success-prompt').classList.add('hidden');
+      showToast('Awesome! Topic marked successful.');
+    });
+
+    document.getElementById('btn-keep-listed').addEventListener('click', () => {
+      document.getElementById('weak-success-prompt').classList.add('hidden');
+      showToast('Kept in Improvement Zone.');
+    });
+
+    document.getElementById('btn-open-improvement').addEventListener('click', () => {
+      weakTab = 'active';
+      renderImprovement();
+      showView('view-improvement');
+    });
+
+    document.getElementById('tab-weak-active').addEventListener('click', () => { weakTab = 'active'; renderImprovement(); });
+    document.getElementById('tab-weak-done').addEventListener('click', () => { weakTab = 'done'; renderImprovement(); });
+
+    // Custom Reset Data Confirmation Modal
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      document.getElementById('confirm-title').textContent = 'Reset All Data?';
+      document.getElementById('confirm-desc').textContent = 'This will clear your daily goal minutes, streak, history, and saved Improvement topics on this device.';
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    });
+    document.getElementById('confirm-cancel').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    });
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      document.getElementById('confirm-modal').classList.add('hidden');
+      renderHome();
+      showToast('All local data cleared.');
+    });
+
+    // Initial Boot
+    renderHome();
+  </script>
+</body>
+</html>
